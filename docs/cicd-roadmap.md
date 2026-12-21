@@ -34,7 +34,7 @@ Branch: `ci/coverage-lint`
 ## M2 Sharper CI (Step 5)
 Branch: `ci/cache-matrix`
 
-- [x] Docker layer caching in the `docker-build` job (before: `154s` uncached; after: warm GHA cache run)
+- [x] Docker layer caching in the `docker-build` job (before: `154s` uncached; after: `31s` warm GHA cache (`306s` cold cache write))
 - [x] Rename `deploy-web.yml` to `web-checks.yml` (checks-only workflow; Vercel handles deployments)
 - [x] Matrix build across two language versions (Python `3.10` and `3.12` with `test` aggregator gate)
 - [x] Artifact upload (`coverage.xml` uploaded as `coverage-report`)
