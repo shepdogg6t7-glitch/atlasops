@@ -8,12 +8,11 @@ Tests the complete pipeline:
 4. Semantic search via cosine similarity
 """
 
-import json
 import os
 import uuid
 from contextlib import asynccontextmanager, contextmanager
 from io import BytesIO
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
@@ -24,9 +23,10 @@ from sqlalchemy.pool import StaticPool
 
 from apps.api.database import Base, get_db
 from apps.api import main
+
 app = main.app
 from apps.api import models
-from apps.api.consumer import chunk_text, extract_pdf_text
+from apps.api.consumer import chunk_text
 
 
 @contextmanager
@@ -44,7 +44,11 @@ def authenticated_client(db_session, monkeypatch):
     monkeypatch.setattr(app.router, "lifespan_context", test_lifespan)
     monkeypatch.setattr(main, "upload_fileobj", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(main, "producer", TestProducer())
-    monkeypatch.setattr(main, "embedding_model", MagicMock(encode=lambda *_args, **_kwargs: np.array([0.1] * 384)))
+    monkeypatch.setattr(
+        main,
+        "embedding_model",
+        MagicMock(encode=lambda *_args, **_kwargs: np.array([0.1] * 384)),
+    )
 
     def override_get_db():
         yield db_session
@@ -85,10 +89,13 @@ def test_db_engine():
 @pytest.fixture
 def test_session(test_db_engine):
     """Create a new session for each test."""
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_db_engine)
+    TestingSessionLocal = sessionmaker(
+        autocommit=False, autoflush=False, bind=test_db_engine
+    )
     session = TestingSessionLocal()
     yield session
     session.close()
+
 
 @pytest.fixture
 def client(test_session, monkeypatch):
@@ -96,8 +103,8 @@ def client(test_session, monkeypatch):
     with authenticated_client(test_session, monkeypatch) as test_client:
         yield test_client
 
-@pytest.fixture(scope="session")
 
+@pytest.fixture(scope="session")
 def postgres_engine():
     """
     Real Postgres+pgvector engine, for tests that need actual vector
@@ -106,7 +113,9 @@ def postgres_engine():
     """
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
-        pytest.skip("DATABASE_URL not set; skipping tests that require real Postgres+pgvector")
+        pytest.skip(
+            "DATABASE_URL not set; skipping tests that require real Postgres+pgvector"
+        )
     if database_url.startswith("sqlite"):
         pytest.skip("SQLite cannot exercise Postgres pgvector operators")
 
@@ -115,7 +124,9 @@ def postgres_engine():
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception as exc:
-        pytest.skip(f"Postgres not reachable ({exc}); skipping tests that require real Postgres+pgvector")
+        pytest.skip(
+            f"Postgres not reachable ({exc}); skipping tests that require real Postgres+pgvector"
+        )
 
     Base.metadata.create_all(bind=engine)
     return engine
@@ -210,8 +221,7 @@ class TestDocumentUploadEndpoint:
         org_id = org_resp.json()["id"]
 
         proj_resp = client.post(
-            f"/organizations/{org_id}/projects",
-            json={"name": "Test Project"}
+            f"/organizations/{org_id}/projects", json={"name": "Test Project"}
         )
         project_id = proj_resp.json()["id"]
 
@@ -219,7 +229,7 @@ class TestDocumentUploadEndpoint:
         file_content = b"%PDF-1.4\n%mock pdf content"
         response = client.post(
             f"/projects/{project_id}/documents",
-            files={"file": ("test.pdf", BytesIO(file_content), "application/pdf")}
+            files={"file": ("test.pdf", BytesIO(file_content), "application/pdf")},
         )
 
         assert response.status_code == 200
@@ -238,8 +248,7 @@ class TestSemanticSearchEndpoint:
         """Verify search returns 404 for non-existent project."""
         fake_project_id = uuid.uuid4()
         response = pg_client.post(
-            f"/projects/{fake_project_id}/search",
-            json={"query": "test search"}
+            f"/projects/{fake_project_id}/search", json={"query": "test search"}
         )
 
         assert response.status_code == 404
@@ -251,15 +260,13 @@ class TestSemanticSearchEndpoint:
         org_id = org_resp.json()["id"]
 
         proj_resp = pg_client.post(
-            f"/organizations/{org_id}/projects",
-            json={"name": "Empty Project"}
+            f"/organizations/{org_id}/projects", json={"name": "Empty Project"}
         )
         project_id = proj_resp.json()["id"]
 
         # Search with no documents
         response = pg_client.post(
-            f"/projects/{project_id}/search",
-            json={"query": "test", "limit": 10}
+            f"/projects/{project_id}/search", json={"query": "test", "limit": 10}
         )
 
         assert response.status_code == 200
@@ -269,8 +276,7 @@ class TestSemanticSearchEndpoint:
         """Verify search respects custom limit parameter."""
         fake_project_id = uuid.uuid4()
         response = pg_client.post(
-            f"/projects/{fake_project_id}/search",
-            json={"query": "test", "limit": 5}
+            f"/projects/{fake_project_id}/search", json={"query": "test", "limit": 5}
         )
 
         assert response.status_code == 404
@@ -282,8 +288,7 @@ class TestSemanticSearchEndpoint:
         org_id = org_resp.json()["id"]
 
         proj_resp = pg_client.post(
-            f"/organizations/{org_id}/projects",
-            json={"name": "Search Project"}
+            f"/organizations/{org_id}/projects", json={"name": "Search Project"}
         )
         project_id = proj_resp.json()["id"]
 
@@ -317,7 +322,7 @@ class TestSemanticSearchEndpoint:
         # Search
         response = pg_client.post(
             f"/projects/{project_id}/search",
-            json={"query": "machine learning", "limit": 10}
+            json={"query": "machine learning", "limit": 10},
         )
 
         assert response.status_code == 200
@@ -343,8 +348,7 @@ class TestListDocumentsEndpoint:
         org_id = org_resp.json()["id"]
 
         proj_resp = client.post(
-            f"/organizations/{org_id}/projects",
-            json={"name": "Empty Project"}
+            f"/organizations/{org_id}/projects", json={"name": "Empty Project"}
         )
         project_id = proj_resp.json()["id"]
 
@@ -358,8 +362,7 @@ class TestListDocumentsEndpoint:
         org_id = org_resp.json()["id"]
 
         proj_resp = client.post(
-            f"/organizations/{org_id}/projects",
-            json={"name": "Doc Project"}
+            f"/organizations/{org_id}/projects", json={"name": "Doc Project"}
         )
         project_id = proj_resp.json()["id"]
 

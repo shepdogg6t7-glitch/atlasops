@@ -25,12 +25,16 @@ def upload_env(client, monkeypatch):  # noqa: F811
     producer = FakeProducer()
     monkeypatch.setattr(main, "producer", producer)
     monkeypatch.setattr(
-        main, "upload_fileobj", lambda fileobj, key, content_type: stored.append((key, content_type))
+        main,
+        "upload_fileobj",
+        lambda fileobj, key, content_type: stored.append((key, content_type)),
     )
     account = register(client, "uploader@example.com")
     headers = bearer(account["access_token"])
     org_id = account["organizations"][0]["id"]
-    project = client.post(f"/organizations/{org_id}/projects", json={"name": "P"}, headers=headers)
+    project = client.post(
+        f"/organizations/{org_id}/projects", json={"name": "P"}, headers=headers
+    )
     assert project.status_code == 200
     return client, headers, project.json()["id"], stored, producer
 
@@ -45,7 +49,9 @@ def upload(client, headers, project_id, name, content, content_type="application
 
 def test_valid_pdf_is_accepted_and_normalized(upload_env):
     client, headers, project_id, stored, producer = upload_env
-    response = upload(client, headers, project_id, "../../etc/Report Q3.pdf", PDF_BYTES, "text/plain")
+    response = upload(
+        client, headers, project_id, "../../etc/Report Q3.pdf", PDF_BYTES, "text/plain"
+    )
     assert response.status_code == 200
     assert response.json()["filename"] == "Report Q3.pdf"
     key, content_type = stored[0]
@@ -90,7 +96,9 @@ def test_upload_is_rate_limited_per_user(upload_env, monkeypatch):
 def test_upload_requires_membership_before_validation(client, upload_env):
     _, _, project_id, stored, _ = upload_env
     other = register(client, "other@example.com")
-    response = upload(client, bearer(other["access_token"]), project_id, "a.pdf", PDF_BYTES)
+    response = upload(
+        client, bearer(other["access_token"]), project_id, "a.pdf", PDF_BYTES
+    )
     assert response.status_code == 404
     assert stored == []
 
@@ -159,7 +167,9 @@ def test_search_limit_is_per_user_not_shared(client, monkeypatch):
 
     def search(token):
         return client.post(
-            f"/projects/{fake_project}/search", json={"query": "x"}, headers=bearer(token)
+            f"/projects/{fake_project}/search",
+            json={"query": "x"},
+            headers=bearer(token),
         ).status_code
 
     assert [search(first["access_token"]) for _ in range(3)] == [404, 404, 429]

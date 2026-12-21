@@ -22,4 +22,6 @@ def ensure_bucket():
 
 
 def upload_fileobj(fileobj, key, content_type):
-    s3_client.upload_fileobj(fileobj, BUCKET, key, ExtraArgs={"ContentType": content_type})
+    s3_client.upload_fileobj(
+        fileobj, BUCKET, key, ExtraArgs={"ContentType": content_type}
+    )

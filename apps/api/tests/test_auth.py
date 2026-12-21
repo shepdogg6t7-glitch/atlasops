@@ -84,23 +84,35 @@ def test_authentication_and_tenant_isolation(client):
     )
     assert project_response.status_code == 200
     project_id = project_response.json()["id"]
-    assert client.get(
-        f"/organizations/{first_org}/projects",
-        headers=bearer(first_token),
-    ).json()[0]["id"] == project_id
+    assert (
+        client.get(
+            f"/organizations/{first_org}/projects",
+            headers=bearer(first_token),
+        ).json()[0]["id"]
+        == project_id
+    )
 
     second = register(client, "second@example.com")
     second_token = second["access_token"]
-    assert client.get("/organizations", headers=bearer(second_token)).json() == second["organizations"]
-    assert client.get(
-        f"/projects/{project_id}/documents",
-        headers=bearer(second_token),
-    ).status_code == 404
-    assert client.post(
-        f"/organizations/{first_org}/projects",
-        headers=bearer(second_token),
-        json={"name": "Unauthorized"},
-    ).status_code == 404
+    assert (
+        client.get("/organizations", headers=bearer(second_token)).json()
+        == second["organizations"]
+    )
+    assert (
+        client.get(
+            f"/projects/{project_id}/documents",
+            headers=bearer(second_token),
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            f"/organizations/{first_org}/projects",
+            headers=bearer(second_token),
+            json={"name": "Unauthorized"},
+        ).status_code
+        == 404
+    )
 
 
 def test_login_rejects_wrong_credentials_and_registration_conflicts(client):
@@ -108,7 +120,10 @@ def test_login_rejects_wrong_credentials_and_registration_conflicts(client):
 
     login = client.post(
         "/auth/login",
-        json={"email": "PERSON@example.com", "password": "correct horse battery staple"},
+        json={
+            "email": "PERSON@example.com",
+            "password": "correct horse battery staple",
+        },
     )
     assert login.status_code == 200
     assert login.json()["token_type"] == "bearer"

@@ -5,8 +5,6 @@ import os
 import jwt
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
-from limits.errors import StorageError
-from redis.exceptions import RedisError
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -39,7 +37,9 @@ def rate_limit_key(request: Request) -> str:
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     if scheme.lower() == "bearer" and token:
         try:
-            payload = jwt.decode(token, get_signing_secret(), algorithms=[JWT_ALGORITHM])
+            payload = jwt.decode(
+                token, get_signing_secret(), algorithms=[JWT_ALGORITHM]
+            )
             subject = payload.get("sub")
             if isinstance(subject, str) and subject:
                 return f"user:{subject}"
@@ -56,7 +56,9 @@ limiter = Limiter(
 )
 
 
-def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+def rate_limit_exceeded_handler(
+    request: Request, exc: RateLimitExceeded
+) -> JSONResponse:
     retry_after = 60
     try:
         retry_after = int(exc.limit.limit.get_expiry())
@@ -64,7 +66,9 @@ def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSO
         pass
     return JSONResponse(
         status_code=429,
-        content={"detail": "Too many requests. Please slow down and try again shortly."},
+        content={
+            "detail": "Too many requests. Please slow down and try again shortly."
+        },
         headers={"Retry-After": str(retry_after)},
     )
 

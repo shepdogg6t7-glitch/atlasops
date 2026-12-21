@@ -32,7 +32,11 @@ from apps.api.ratelimit import (
     rate_limit_exceeded_handler,
     rate_limit_storage_error_handler,
 )
-from apps.api.uploads import reject_oversized_request, sanitize_filename, validate_pdf_upload
+from apps.api.uploads import (
+    reject_oversized_request,
+    sanitize_filename,
+    validate_pdf_upload,
+)
 
 REDPANDA_BOOTSTRAP = os.getenv("REDPANDA_BOOTSTRAP", "localhost:19092")
 
@@ -129,7 +133,11 @@ def _require_project_membership(
 ) -> models.Project:
     project = (
         db.query(models.Project)
-        .join(models.OrganizationMembership, models.Project.organization_id == models.OrganizationMembership.organization_id)
+        .join(
+            models.OrganizationMembership,
+            models.Project.organization_id
+            == models.OrganizationMembership.organization_id,
+        )
         .filter(
             models.Project.id == project_id,
             models.OrganizationMembership.user_id == user.id,
@@ -141,12 +149,18 @@ def _require_project_membership(
     return project
 
 
-def _create_user_organization(email: str, password: str, organization_name: str, db: Session):
+def _create_user_organization(
+    email: str, password: str, organization_name: str, db: Session
+):
     user = models.User(email=email, password_hash=hash_password(password))
     organization = models.Organization(name=organization_name)
     db.add_all([user, organization])
     db.flush()
-    db.add(models.OrganizationMembership(user_id=user.id, organization_id=organization.id, role="owner"))
+    db.add(
+        models.OrganizationMembership(
+            user_id=user.id, organization_id=organization.id, role="owner"
+        )
+    )
     return user, organization
 
 
@@ -173,7 +187,9 @@ def register(request: Request, payload: RegisterRequest, db: Session = Depends(g
     except IntegrityError:
         db.rollback()
         if db.query(models.User).filter(models.User.email == email).first() is not None:
-            raise HTTPException(status_code=409, detail="An account with this email already exists")
+            raise HTTPException(
+                status_code=409, detail="An account with this email already exists"
+            )
         raise
     db.refresh(user)
     db.refresh(organization)
@@ -237,7 +253,11 @@ def create_organization(
     org = models.Organization(name=name)
     db.add(org)
     db.flush()
-    db.add(models.OrganizationMembership(user_id=user.id, organization_id=org.id, role="owner"))
+    db.add(
+        models.OrganizationMembership(
+            user_id=user.id, organization_id=org.id, role="owner"
+        )
+    )
     db.commit()
     db.refresh(org)
     return _organization_response(org)
@@ -250,7 +270,9 @@ def list_projects(
     db: Session = Depends(get_db),
 ):
     _require_organization_membership(org_id, user, db)
-    projects = db.query(models.Project).filter(models.Project.organization_id == org_id).all()
+    projects = (
+        db.query(models.Project).filter(models.Project.organization_id == org_id).all()
+    )
     return [
         {"id": str(project.id), "name": project.name, "organization_id": str(org_id)}
         for project in projects
@@ -273,7 +295,11 @@ def create_project(
     db.add(project)
     db.commit()
     db.refresh(project)
-    return {"id": str(project.id), "name": project.name, "organization_id": str(project.organization_id)}
+    return {
+        "id": str(project.id),
+        "name": project.name,
+        "organization_id": str(project.organization_id),
+    }
 
 
 @app.post("/projects/{project_id}/documents")
@@ -287,7 +313,9 @@ async def upload_document(
 ):
     _require_project_membership(project_id, user, db)
     if producer is None:
-        raise HTTPException(status_code=503, detail="Document event service is unavailable")
+        raise HTTPException(
+            status_code=503, detail="Document event service is unavailable"
+        )
 
     reject_oversized_request(request.headers.get("content-length"))
     size_bytes = validate_pdf_upload(file)
@@ -308,7 +336,11 @@ async def upload_document(
     db.commit()
     db.refresh(doc)
 
-    event = {"event": "document.uploaded", "document_id": str(doc.id), "project_id": str(project_id)}
+    event = {
+        "event": "document.uploaded",
+        "document_id": str(doc.id),
+        "project_id": str(project_id),
+    }
     await producer.send_and_wait("document.uploaded", json.dumps(event).encode("utf-8"))
 
     return {
@@ -326,7 +358,9 @@ def list_documents(
     db: Session = Depends(get_db),
 ):
     _require_project_membership(project_id, user, db)
-    docs = db.query(models.Document).filter(models.Document.project_id == project_id).all()
+    docs = (
+        db.query(models.Document).filter(models.Document.project_id == project_id).all()
+    )
     return [
         {
             "id": str(d.id),
@@ -352,6 +386,7 @@ def semantic_search(
     global embedding_model
     if embedding_model is None:
         from sentence_transformers import SentenceTransformer
+
         embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 
     # Generate embedding for query
@@ -365,7 +400,7 @@ def semantic_search(
             models.Chunk.chunk_index,
             models.Document.id.label("document_id"),
             models.Document.filename,
-            models.Chunk.embedding.cosine_distance(query_embedding).label("distance")
+            models.Chunk.embedding.cosine_distance(query_embedding).label("distance"),
         )
         .join(models.Document, models.Chunk.document_id == models.Document.id)
         .filter(models.Document.project_id == project_id)
@@ -382,7 +417,7 @@ def semantic_search(
             "filename": c.filename,
             "chunk_index": c.chunk_index,
             "text": c.content,
-            "similarity_score": 1 - c.distance  # Convert distance to similarity (0-1)
+            "similarity_score": 1 - c.distance,  # Convert distance to similarity (0-1)
         }
         for c in chunks
     ]

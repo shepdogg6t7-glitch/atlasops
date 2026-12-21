@@ -55,3 +55,6 @@ secrets/
 apps/web/.open-next/
 apps/web/.wrangler/
 apps/web/worker-configuration.d.ts
+
+# Coverage reports
+.coverage*

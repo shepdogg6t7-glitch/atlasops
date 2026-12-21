@@ -22,14 +22,14 @@ Branch: `docs/baseline`
 ## M1 Trustworthy build and tests (Steps 3, 4)
 Branch: `ci/coverage-lint`
 
-- [ ] Coverage report in CI
-- [ ] Lint and format check as its own job
-- [ ] `scripts/smoke.sh`: register, login, project, upload, search; exits non-zero on failure
-- [ ] Pin `torch`
-- [ ] Plan the Python 3.10 upgrade (CI and the api Dockerfile)
-- [ ] Align Node version: CI and web Dockerfile use 24, `deploy-web.yml` uses 20
-- [ ] Check the `npm audit` step in `deploy-web.yml` (no `--omit=dev`; CLAUDE.md notes dev-only high findings)
-- [ ] Dependabot for pip, npm and github-actions
+- [x] Coverage report in CI (`pytest --cov=apps/api --cov-report=term-missing`)
+- [x] Lint and format check as its own job (`lint` job with `ruff`, `eslint`, and `tsc --noEmit`)
+- [x] `scripts/smoke.sh`: register, login, project, upload, search; exits non-zero on failure
+- [x] Pin `torch` (`torch==2.14.0` CPU wheel in Dockerfile and CI)
+- [x] Plan the Python 3.10 upgrade (`docs/operations/python-upgrade-plan.md`)
+- [x] Align Node version (`deploy-web.yml` updated to Node 24)
+- [x] Check the `npm audit` step in `deploy-web.yml` (added `--omit=dev`)
+- [x] Dependabot for pip, npm and github-actions (`.github/dependabot.yml`)
 
 ## M2 Sharper CI (Step 5)
 Branch: `ci/cache-matrix`
