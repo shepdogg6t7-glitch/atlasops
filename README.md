@@ -5,7 +5,7 @@ Self-hosted document intelligence platform. Upload PDFs, organize them into proj
 ## Features
 
 - **Auth & multi-tenancy** — Sign up, log in, create organizations and projects. JWT access tokens (argon2-hashed passwords). Rate-limited auth endpoints.
-- **PDF upload** — Files stored in MinIO/S3 (separate from the text index). 25 MB default limit. Status tracking: `uploaded` → `indexed` → `error`.
+- **PDF upload** — Files stored in SeaweedFS/S3 (separate from the text index). 25 MB default limit. Status tracking: `uploaded` → `indexed` → `error`.
 - **Semantic search** — Embedding-based vector search with pgvector (IVFFlat index). Returns ranked passages with similarity scores. Works with local SentenceTransformer embeddings by default; optional LLM/embedding provider configuration.
 - **Background ingestion** — After upload, a `document.uploaded` event is published to Redpanda/Kafka. A worker consumes it, extracts text (pypdf), chunks it, generates embeddings, and upserts into pgvector — no blocking the upload flow.
 - **Web UI** — Next.js 16 client app: demo mode (no account required), signed-in workspace with org/project switcher, upload form with status polling, and semantic search results.
@@ -15,7 +15,7 @@ Self-hosted document intelligence platform. Upload PDFs, organize them into proj
 
 ```
 ┌─────────────┐     ┌─────────────┐     ┌──────────────┐     ┌──────────┐
-│   Web UI    │────▶│    API      │────▶│   Postgres   │     │  MinIO   │
+│   Web UI    │────▶│    API      │────▶│   Postgres   │     │SeaweedFS │
 │   (Next.js) │     │  (FastAPI)  │     │   (pgvector) │     │  (S3)    │
 └─────────────┘     └─────────────┘     └──────────────┘     └──────────┘
         │               │                   ▲              ▲
@@ -31,11 +31,11 @@ Self-hosted document intelligence platform. Upload PDFs, organize them into proj
            │                                 │              │
      ┌─────────────┐                         │              │
      │   Worker    │─────────────────────────┴──────────────┘
-     │ (consumer)  │     reads PDFs from MinIO
+     │ (consumer)  │     reads PDFs from SeaweedFS
      └─────────────┘
 ```
 
-- **Document files** live in MinIO buckets — the API writes uploads there; the worker reads them back for text extraction. MinIO is separate from the pgvector text index.
+- **Document files** live in SeaweedFS buckets — the API writes uploads there; the worker reads them back for text extraction. SeaweedFS is separate from the pgvector text index.
 - **Embeddings** are generated locally via `sentence-transformers` (all-MiniLM-L6-v2, 384-dim), pre-downloaded at image build time so the worker doesn't need network on first run.
 - **Rate limiting** via `slowapi` + Redis for login, register, upload, and search endpoints.
 
@@ -199,7 +199,7 @@ flowchart TD
   FILE -->|"Over size limit"| E413B["413 File too large"]
   FILE -->|"PDF signature missing"| E415["415 Only PDF accepted"]
   FILE -->|Valid| FN["Sanitize filename, max 200 chars"]
-  FN --> ST["Store in MinIO: project_id/uuid-filename"]
+  FN --> ST["Store in SeaweedFS: project_id/uuid-filename"]
   ST --> DB["Save record, status uploaded"]
   DB --> Q["Publish document.uploaded to Redpanda"]
 ```
@@ -223,7 +223,7 @@ atlasops/
 │   │   ├── main.py               # FastAPI app: auth, projects, documents, search
 │   │   ├── auth.py               # JWT, argon2 password hashing
 │   │   ├── database.py           # SQLAlchemy engine + pgvector setup
-│   │   ├── storage.py            # MinIO/S3 object storage
+│   │   ├── storage.py            # SeaweedFS/S3 object storage
 │   │   ├── uploads.py            # PDF validation + size limits
 │   │   ├── consumer.py           # Kafka consumer: extract, chunk, embed, upsert
 │   │   ├── ratelimit.py          # slowapi rate limiting
