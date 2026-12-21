@@ -1,20 +1,20 @@
 # CI/CD Roadmap Progress
 
-Drop this file into the repo as `docs/cicd-roadmap.md`. It mirrors the printed workbook.
+This file mirrors the printed workbook.
 Rule: one step = one branch = one pull request. Paste the merged PR link next to each item.
 
-Update the dates and links as you go. Items marked *confirm* were not verified against the repo when this file was written.
+Update the dates and links as you go.
 
 ## M0 Baseline (Steps 2, 13)
 Branch: `docs/baseline`
 
-- [ ] Tag current `main` as `v0.1.0`
+- [x] Tag current `main` as `v0.1.0`
 - [ ] Pin the SeaweedFS image in `compose.yaml` by digest (README says it is pinned; the file uses `:latest`)
 - [ ] Fix documentation drift: README still says MinIO in several places; CLAUDE.md lists rate limiting as open work
 - [ ] List every workflow and required check that exists today
 - [ ] Record what branch protection requires
 - [ ] Count merged PRs since Oct 22 for the first DORA numbers
-- [ ] Add this file
+- [x] Add this file
 
 ## M1 Trustworthy build and tests (Steps 3, 4)
 Branch: `ci/coverage-lint`
