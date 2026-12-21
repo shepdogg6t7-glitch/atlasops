@@ -56,7 +56,11 @@ def verify_password(password: str, password_hash: str) -> bool:
 def create_access_token(user_id: uuid.UUID) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(
-        {"sub": str(user_id), "iat": now, "exp": now + timedelta(minutes=ACCESS_TOKEN_MINUTES)},
+        {
+            "sub": str(user_id),
+            "iat": now,
+            "exp": now + timedelta(minutes=ACCESS_TOKEN_MINUTES),
+        },
         get_signing_secret(),
         algorithm=JWT_ALGORITHM,
     )
@@ -74,7 +78,9 @@ def get_current_user(
     if credentials is None:
         raise unauthorized
     try:
-        payload = jwt.decode(credentials.credentials, get_signing_secret(), algorithms=[JWT_ALGORITHM])
+        payload = jwt.decode(
+            credentials.credentials, get_signing_secret(), algorithms=[JWT_ALGORITHM]
+        )
         subject = payload.get("sub")
         if not isinstance(subject, str):
             raise unauthorized

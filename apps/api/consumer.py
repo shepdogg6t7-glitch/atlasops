@@ -48,6 +48,7 @@ def get_embedding_model():
     global model
     if model is None:
         from sentence_transformers import SentenceTransformer
+
         model = SentenceTransformer(MODEL_NAME)
     return model
 
@@ -91,7 +92,11 @@ def chunk_text(text_content: str) -> list[str]:
 def process_document(document_id: str):
     db = SessionLocal()
     try:
-        document = db.query(models.Document).filter(models.Document.id == uuid.UUID(document_id)).first()
+        document = (
+            db.query(models.Document)
+            .filter(models.Document.id == uuid.UUID(document_id))
+            .first()
+        )
 
         if not document:
             print(f"Document {document_id} not found")
@@ -99,7 +104,9 @@ def process_document(document_id: str):
 
         content_type = document.content_type or ""
 
-        if content_type != "application/pdf" and not document.filename.lower().endswith(".pdf"):
+        if content_type != "application/pdf" and not document.filename.lower().endswith(
+            ".pdf"
+        ):
             print(
                 f"Skipping {document.filename}: "
                 "PDF processing is currently supported only for this milestone."
@@ -151,7 +158,7 @@ def process_document(document_id: str):
         # Update document status
         document.is_indexed = True
         document.indexed_at = datetime.utcnow()
-        
+
         db.commit()
 
         print(
@@ -161,7 +168,11 @@ def process_document(document_id: str):
 
     except Exception as exc:
         print(f"Error processing document {document_id}: {exc}")
-        document = db.query(models.Document).filter(models.Document.id == uuid.UUID(document_id)).first()
+        document = (
+            db.query(models.Document)
+            .filter(models.Document.id == uuid.UUID(document_id))
+            .first()
+        )
         if document:
             document.status = "error"
             db.commit()
@@ -206,9 +217,11 @@ async def consume():
                 if document_id:
                     db = SessionLocal()
                     try:
-                        document = db.query(models.Document).filter(
-                            models.Document.id == uuid.UUID(document_id)
-                        ).first()
+                        document = (
+                            db.query(models.Document)
+                            .filter(models.Document.id == uuid.UUID(document_id))
+                            .first()
+                        )
                         if document:
                             document.status = "error"
                             db.commit()

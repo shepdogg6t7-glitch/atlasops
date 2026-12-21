@@ -18,7 +18,7 @@ COPY apps/api/requirements.txt .
 # sentence-transformers requires torch>=2.2; installing it here (CPU build) means
 # the subsequent `pip install -r requirements.txt` sees torch as already satisfied
 # and won't pull the ~550 MB CUDA wheel from PyPI.
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu --no-deps
+RUN pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu --no-deps
 
 RUN pip install -r requirements.txt
 

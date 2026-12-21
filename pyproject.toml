@@ -1,0 +1,2 @@
+[tool.ruff.lint.per-file-ignores]
+"apps/api/tests/*.py" = ["F811", "E402"]
