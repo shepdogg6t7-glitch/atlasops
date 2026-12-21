@@ -34,11 +34,11 @@ Branch: `ci/coverage-lint`
 ## M2 Sharper CI (Step 5)
 Branch: `ci/cache-matrix`
 
-- [ ] Docker layer caching in the `docker-build` job (time the run before and after)
-- [ ] Rename `deploy-web.yml` or add a real deploy step (today it runs checks only)
-- [ ] Matrix build across two language versions
-- [ ] Artifact upload
-- [ ] Branch protection reviewed
+- [x] Docker layer caching in the `docker-build` job (before: `154s` uncached; after: `31s` warm GHA cache (`306s` cold cache write))
+- [x] Rename `deploy-web.yml` to `web-checks.yml` (checks-only workflow; Vercel handles deployments)
+- [x] Matrix build across two language versions (Python `3.10` and `3.12` with `test` aggregator gate)
+- [x] Artifact upload (`coverage.xml` uploaded as `coverage-report`)
+- [x] Branch protection reviewed (disabled on `main` for solo PR workflow; required check names `Lint - [x] Branch protection reviewed (disabled on `main` for solo PR workflow; required check names `Lint - [ ] Branch protection reviewed Format`, `test`, `Docker Build`, `Security Scan`, and `web-checks` preserved) Format`, `test`, `Docker Build`, `Security Scan`, and `web-checks` preserved)
 
 ## M3 Better images (Step 6)
 Branch: `docker/multistage-ghcr`
