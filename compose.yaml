@@ -28,7 +28,7 @@ services:
       - redis-data:/data
 
   seaweedfs:
-    image: chrislusf/seaweedfs:latest
+    image: chrislusf/seaweedfs:latest@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
     container_name: atlasops-seaweedfs
     restart: unless-stopped
     command: mini -dir=/data

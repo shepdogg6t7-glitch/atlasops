@@ -1,0 +1,104 @@
+# CI/CD Roadmap Progress
+
+This file mirrors the printed workbook.
+Rule: one step = one branch = one pull request. Paste the merged PR link next to each item.
+
+Update the dates and links as you go.
+
+## M0 Baseline (Steps 2, 13)
+Branch: `docs/baseline`
+
+- [x] Tag current `main` as `v0.1.0`
+- [x] Pin the SeaweedFS image in `compose.yaml` by digest ([#33](https://github.com/shepdogg6t7-glitch/atlasops/pull/33))
+- [ ] Fix documentation drift: README still says MinIO in several places; CLAUDE.md lists rate limiting as open work
+- [ ] List every workflow and required check that exists today
+- [ ] Record what branch protection requires
+- [ ] Count merged PRs since Oct 22 for the first DORA numbers
+- [x] Add this file
+
+## M1 Trustworthy build and tests (Steps 3, 4)
+Branch: `ci/coverage-lint`
+
+- [ ] Coverage report in CI
+- [ ] Lint and format check as its own job
+- [ ] `scripts/smoke.sh`: register, login, project, upload, search; exits non-zero on failure
+- [ ] Pin `torch`
+- [ ] Plan the Python 3.10 upgrade (CI and the api Dockerfile)
+- [ ] Align Node version: CI and web Dockerfile use 24, `deploy-web.yml` uses 20
+- [ ] Check the `npm audit` step in `deploy-web.yml` (no `--omit=dev`; CLAUDE.md notes dev-only high findings)
+- [ ] Dependabot for pip, npm and github-actions
+
+## M2 Sharper CI (Step 5)
+Branch: `ci/cache-matrix`
+
+- [ ] Docker layer caching in the `docker-build` job (time the run before and after)
+- [ ] Rename `deploy-web.yml` or add a real deploy step (today it runs checks only)
+- [ ] Matrix build across two language versions
+- [ ] Artifact upload
+- [ ] Branch protection reviewed
+
+## M3 Better images (Step 6)
+Branch: `docker/multistage-ghcr`
+
+- [ ] Multi-stage Dockerfiles (compare image sizes)
+- [ ] Non-root containers
+- [ ] Push versioned images to GitHub Container Registry from CI
+
+## M4 Security gate (Step 12)
+Branch: `sec/trivy-semgrep-sbom`
+
+- [ ] Trivy scans the built images (today it scans the filesystem only)
+- [ ] Trivy fails the build on high and critical findings (currently report-only)
+- [ ] Semgrep static analysis
+- [ ] SBOM generated and saved as a build artifact
+- [ ] Document which findings fail the build and which only warn
+
+## M5 Infrastructure as code (Step 7)
+Branch: `infra/opentofu`
+
+- [ ] Decide target: local cluster (kind or minikube) or cloud cluster
+- [ ] `infra/` folder with OpenTofu
+- [ ] `tofu fmt`, `validate` and `plan` run on every PR
+
+## M6 Kubernetes (Step 8)
+Branch: `k8s/base`
+
+- [ ] Deployments and Services for api, worker and web
+- [ ] Config in a ConfigMap, credentials in a Secret
+- [ ] Ingress with TLS
+- [ ] Data services (Postgres with pgvector, Redis, Redpanda, object storage) added after the first rollout works
+- [ ] Helm chart or Kustomize overlays
+
+## M7 GitOps and canary (Steps 9, 10)
+Branch: `deploy/argocd-rollouts`
+
+- [ ] Argo CD (or Flux) syncs `deploy/` from Git
+- [ ] Image tag changed through a PR, sync observed
+- [ ] Argo Rollouts canary on the API (10, 50, 100 percent)
+- [ ] Rollback demonstrated
+- [ ] Staging and production environments with an approval gate
+
+## M8 Observability (Step 11)
+Branch: `obs/prometheus-grafana`
+
+- [ ] `/metrics` endpoint on the API
+- [ ] Prometheus scraping it
+- [ ] Grafana dashboard: request rate, errors, latency
+- [ ] One SLO and one alert tied to it
+
+## M9 Show your work (Steps 13, 14)
+Branch: `docs/delivery-pipeline`
+
+- [ ] `docs/dora.md` with the five DORA numbers
+- [ ] Architecture diagram in the README
+- [ ] Evidence table in the README (step, PR link, screenshot)
+- [ ] Bring over the README polish from `atlasops-fullstack`: live demo link, screenshots, architecture diagram, cost section
+
+## Definition of done
+
+- [ ] A pull request triggers tests, scans and an image build with no manual steps
+- [ ] A merge produces a versioned image in the registry
+- [ ] The cluster is created from code and the app is deployed from Git
+- [ ] A canary rollout and a rollback have both been demonstrated
+- [ ] A dashboard shows request rate, errors and latency, with one alert tied to an SLO
+- [ ] README shows the diagram, the evidence table and the DORA numbers
