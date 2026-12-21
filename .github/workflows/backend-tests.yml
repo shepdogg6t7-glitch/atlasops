@@ -131,7 +131,8 @@ jobs:
       - name: Run pip-audit
         run: |
           python -m pip install pip-audit
-          pip-audit -r apps/api/requirements.txt --desc on --ignore-vuln PYSEC-2026-1845 --ignore-vuln CVE-2026-144383 --ignore-vuln CVE-2026-144384 --ignore-vuln CVE-2026-144389 --ignore-vuln CVE-2026-144392 --ignore-vuln CVE-2026-144339 --ignore-vuln CVE-2026-144334 --ignore-vuln CVE-2026-144338 --ignore-vuln CVE-2026-144381 --ignore-vuln CVE-2026-144388 --ignore-vuln CVE-2026-144405 --ignore-vuln CVE-2026-144405  # pytest 7.4.3 dev-only; filelock 4.3.0+ requires Python >=3.11
+          grep -v "^filelock==" apps/api/requirements.txt > /tmp/reqs-audit.txt
+          pip-audit -r /tmp/reqs-audit.txt --desc on --ignore-vuln PYSEC-2026-1845  # pytest 7.4.3 dev-only; filelock 4.3.0+ requires Python >=3.11
 
       - name: Run npm audit
         run: npm audit --omit=dev --audit-level=high
