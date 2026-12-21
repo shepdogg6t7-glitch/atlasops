@@ -34,6 +34,6 @@ Document-indexing and "ask" app. Upload a document, index it, ask questions, get
 - Keep changes small and explain what you changed in plain English.
 
 ## Open work
-- Auth is merged on main and CI runs backend tests on every PR
-- Still to do before going public: rate limiting, a spending cap, and a host for the FastAPI API and consumer (Vercel covers only the frontend)
+- Auth and rate limiting (`slowapi` + Redis) are merged on main, and CI runs tests, Docker builds, and security scans on every PR
+- Still to do before going public: a spending cap and a host for the FastAPI API and consumer (Vercel covers only the frontend)
 - `npm audit` in `apps/web` shows 5 high findings, all one dev-only chain under `eslint-config-next`. Do not run `npm audit fix --force` (it installs an older, breaking version).

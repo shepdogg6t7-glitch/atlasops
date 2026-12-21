@@ -10,10 +10,13 @@ Branch: `docs/baseline`
 
 - [x] Tag current `main` as `v0.1.0`
 - [x] Pin the SeaweedFS image in `compose.yaml` by digest ([#33](https://github.com/shepdogg6t7-glitch/atlasops/pull/33))
-- [ ] Fix documentation drift: README still says MinIO in several places; CLAUDE.md lists rate limiting as open work
-- [ ] List every workflow and required check that exists today
-- [ ] Record what branch protection requires
-- [ ] Count merged PRs since Oct 22 for the first DORA numbers
+- [x] Fix documentation drift: updated active MinIO references in `README.md` to SeaweedFS and marked rate limiting complete in `CLAUDE.md`
+- [x] List every workflow and required check that exists today:
+  - `.github/workflows/backend-tests.yml` (`CI`): runs `test` (Python 3.10 `pytest` with Postgres 16 + `pgvector`, Node 24 frontend `lint`, `tsc --noEmit`, `build`), `Docker Build` (`docker compose build api worker web`), and `Security Scan` (Trivy report-only filesystem scan, `pip-audit`, `npm audit --omit=dev --audit-level=high`, Gitleaks) on `pull_request` and `push` to `main`.
+  - `.github/workflows/deploy-web.yml` (`deploy-web`): runs `web-checks` (Node 20 `npm ci`, `npm run lint`, `npm audit --audit-level=high`, Gitleaks) on `apps/web/**` and workflow changes (`push` to `main`, `pull_request`, `workflow_dispatch`).
+  - Required status checks: **None** enforced.
+- [x] Record what branch protection requires: **Disabled** on `main` (GitHub API returns `404 Branch protection has been disabled on this repository`).
+- [x] Count merged PRs since Oct 22 for the first DORA numbers: **14 merged PRs** (`#18`–`#23`, `#25`, `#27`–`#33`).
 - [x] Add this file
 
 ## M1 Trustworthy build and tests (Steps 3, 4)
