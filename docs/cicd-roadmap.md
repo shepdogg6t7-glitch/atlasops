@@ -9,7 +9,7 @@ Update the dates and links as you go.
 Branch: `docs/baseline`
 
 - [x] Tag current `main` as `v0.1.0`
-- [ ] Pin the SeaweedFS image in `compose.yaml` by digest (README says it is pinned; the file uses `:latest`)
+- [x] Pin the SeaweedFS image in `compose.yaml` by digest ([#33](https://github.com/shepdogg6t7-glitch/atlasops/pull/33))
 - [ ] Fix documentation drift: README still says MinIO in several places; CLAUDE.md lists rate limiting as open work
 - [ ] List every workflow and required check that exists today
 - [ ] Record what branch protection requires
