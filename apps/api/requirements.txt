@@ -17,4 +17,4 @@ pytest-cov==4.1.0
 ruff==0.11.2
 pytest-asyncio==0.21.1
 slowapi==0.1.10
-filelock==3.20.3  # temporary: 4.2.1 not on PyPI yet; predates the affected range
+filelock==4.3.0
