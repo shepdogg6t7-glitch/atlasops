@@ -13,6 +13,7 @@ Branch: `docs/baseline`
 - [x] Fix documentation drift: updated active MinIO references in `README.md` to SeaweedFS and marked rate limiting complete in `CLAUDE.md`
 - [x] List every workflow and required check that exists today:
   - `.github/workflows/backend-tests.yml` (`CI`): runs `test` (Python 3.10 `pytest` with Postgres 16 + `pgvector`, Node 24 frontend `lint`, `tsc --noEmit`, `build`), `Docker Build` (Buildx builds API/worker and web images, gates them with Trivy, uploads CycloneDX SBOMs, then publishes on `main` and `v*` tags), and `Security Scan` (Semgrep report-only, Trivy report-only filesystem scan, `pip-audit`, `npm audit --omit=dev --audit-level=high`, Gitleaks) on `pull_request` and pushes to `main` or `v*` tags.
+  - `.github/workflows/infra.yml` (`Infrastructure`): runs OpenTofu formatting, initialization, validation, and plan on every pull request and push to `main`.
   - `.github/workflows/deploy-web.yml` (`deploy-web`): runs `web-checks` (Node 20 `npm ci`, `npm run lint`, `npm audit --audit-level=high`, Gitleaks) on `apps/web/**` and workflow changes (`push` to `main`, `pull_request`, `workflow_dispatch`).
   - Required status checks: **None** enforced.
 - [x] Record what branch protection requires: **Disabled** on `main` (GitHub API returns `404 Branch protection has been disabled on this repository`).
@@ -61,9 +62,9 @@ Gate behavior: image Trivy findings at HIGH or CRITICAL severity with a known fi
 ## M5 Infrastructure as code (Step 7)
 Branch: `infra/opentofu`
 
-- [ ] Decide target: local cluster (kind or minikube) or cloud cluster
-- [ ] `infra/` folder with OpenTofu
-- [ ] `tofu fmt`, `validate` and `plan` run on every PR
+- [x] Decide target: local kind cluster
+- [x] `infra/` folder with OpenTofu
+- [x] `tofu fmt`, `validate` and `plan` run on every PR
 
 ## M6 Kubernetes (Step 8)
 Branch: `k8s/base`
