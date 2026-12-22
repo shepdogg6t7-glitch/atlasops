@@ -82,7 +82,7 @@ Branch: `deploy/argocd-rollouts-manifests`
 - [x] Image tag changed through a PR, sync observed
 - [x] Argo Rollouts canary on the API (10, 50, 100 percent)
 - [x] Rollback demonstrated
-- [x] Staging and production environments with an approval gate
+- [ ] Staging and production environments with an approval gate (production defined with manual sync; first production sync still to do)
 
 Verified on `kind-atlasops-local` through PR #58: staging synced from the PR
 branch, promoted the API image through 10%, 50%, and 100%, then rolled back to
