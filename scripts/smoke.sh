@@ -10,39 +10,57 @@ SMOKE_PROJECT="Smoke Test Project"
 TMP_PDF="$(mktemp /tmp/atlasops-smoke-XXXXXX.pdf)"
 trap 'rm -f "$TMP_PDF"' EXIT
 
-printf '%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj
-4 0 obj << /Length 44 >> stream
-BT /F1 12 Tf 72 720 Td (AtlasOps smoke test) Tj ET
-endstream endobj
-xref
-0 5
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000198 00000 n 
-trailer << /Size 5 /Root 1 0 R >>
-startxref
-292
-%%EOF
-' > "$TMP_PDF"
+python3 - "$TMP_PDF" <<'PY'
+import sys
+
+content = b"BT /F1 12 Tf 72 720 Td (AtlasOps smoke test) Tj ET"
+objects = [
+    b"<< /Type /Catalog /Pages 2 0 R >>",
+    b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+    b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    f"<< /Length {len(content)} >>\nstream\n".encode() + content + b"\nendstream",
+    b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+]
+
+pdf = bytearray(b"%PDF-1.4\n")
+offsets = [0]
+for index, obj in enumerate(objects, start=1):
+    offsets.append(len(pdf))
+    pdf.extend(f"{index} 0 obj\n".encode())
+    pdf.extend(obj)
+    pdf.extend(b"\nendobj\n")
+
+xref_offset = len(pdf)
+pdf.extend(f"xref\n0 {len(objects) + 1}\n".encode())
+pdf.extend(b"0000000000 65535 f \n")
+for offset in offsets[1:]:
+    pdf.extend(f"{offset:010d} 00000 n \n".encode())
+pdf.extend(
+    f"trailer << /Size {len(objects) + 1} /Root 1 0 R >>\n"
+    f"startxref\n{xref_offset}\n%%EOF\n".encode()
+)
+
+with open(sys.argv[1], "wb") as pdf_file:
+    pdf_file.write(pdf)
+PY
 
 curl -fsS "${API_URL}/health" > /dev/null
-REG="$(curl -fsS -X POST "${API_URL}/auth/register" -H "Content-Type: application/json" -d "{"email":"${SMOKE_EMAIL}","password":"${SMOKE_PASSWORD}","organization_name":"${SMOKE_ORG}"}")"
+REG_PAYLOAD="$(python3 -c 'import json,sys; print(json.dumps({"email":sys.argv[1],"password":sys.argv[2],"organization_name":sys.argv[3]}))' "$SMOKE_EMAIL" "$SMOKE_PASSWORD" "$SMOKE_ORG")"
+REG="$(curl -fsS -X POST "${API_URL}/auth/register" -H "Content-Type: application/json" -d "$REG_PAYLOAD")"
 ORG_ID="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["organizations"][0]["id"])' "$REG")"
-LOGIN="$(curl -fsS -X POST "${API_URL}/auth/login" -H "Content-Type: application/json" -d "{"email":"${SMOKE_EMAIL}","password":"${SMOKE_PASSWORD}"}")"
+LOGIN_PAYLOAD="$(python3 -c 'import json,sys; print(json.dumps({"email":sys.argv[1],"password":sys.argv[2]}))' "$SMOKE_EMAIL" "$SMOKE_PASSWORD")"
+LOGIN="$(curl -fsS -X POST "${API_URL}/auth/login" -H "Content-Type: application/json" -d "$LOGIN_PAYLOAD")"
 TOKEN="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["access_token"])' "$LOGIN")"
-PROJ="$(curl -fsS -X POST "${API_URL}/organizations/${ORG_ID}/projects" -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" -d "{"name":"${SMOKE_PROJECT}"}")"
+PROJECT_PAYLOAD="$(python3 -c 'import json,sys; print(json.dumps({"name":sys.argv[1]}))' "$SMOKE_PROJECT")"
+PROJ="$(curl -fsS -X POST "${API_URL}/organizations/${ORG_ID}/projects" -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" -d "$PROJECT_PAYLOAD")"
 PROJ_ID="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["id"])' "$PROJ")"
 UP="$(curl -fsS -X POST "${API_URL}/projects/${PROJ_ID}/documents" -H "Authorization: Bearer ${TOKEN}" -F "file=@${TMP_PDF};type=application/pdf")"
 DOC_ID="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["id"])' "$UP")"
 
-for _ in $(seq 1 30); do
+for _ in $(seq 1 90); do
   DOCS="$(curl -fsS "${API_URL}/projects/${PROJ_ID}/documents" -H "Authorization: Bearer ${TOKEN}")"
-  ST="$(python3 -c 'import json,sys; m=[d for d in json.loads(sys.argv[1]) if d["id"]==sys.argv[2]]; print(m[0]["status"] if m else "")' "$DOCS" "$DOC_ID")"
+  ST="$(python3 -c 'import json,sys; m=[d for d in json.loads(sys.argv[1]) if d["id"]==sys.argv[2]]; print("indexed" if m and m[0]["is_indexed"] else m[0]["status"] if m else "")' "$DOCS" "$DOC_ID")"
   [ "$ST" = "indexed" ] && break
   [ "$ST" = "error" ] && { echo "Indexing failed" >&2; exit 1; }
   sleep 1

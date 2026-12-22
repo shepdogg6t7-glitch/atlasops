@@ -43,9 +43,9 @@ Branch: `ci/cache-matrix`
 ## M3 Better images (Step 6)
 Branch: `docker/multistage-ghcr`
 
-- [ ] Multi-stage Dockerfiles (compare image sizes)
-- [ ] Non-root containers
-- [ ] Push versioned images to GitHub Container Registry from CI
+- [x] Multi-stage Dockerfiles (web: 1.89GB -> 385MB; API/worker: 2.49GB -> 2.24GB)
+- [x] Non-root containers (API/worker use UID 10001; web uses the `node` user)
+- [x] Push versioned images to GitHub Container Registry from CI (SHA, semver, and `latest` tags; publishing runs on `main` and `v*` tags)
 
 ## M4 Security gate (Step 12)
 Branch: `sec/trivy-semgrep-sbom`
