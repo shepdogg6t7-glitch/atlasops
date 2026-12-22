@@ -207,7 +207,12 @@ jobs:
         run: |
           python -m pip install pip-audit
           grep -v "^filelock==" apps/api/requirements.txt > /tmp/reqs-audit.txt
-          pip-audit -r /tmp/reqs-audit.txt --desc on --ignore-vuln PYSEC-2026-1845  # pytest 7.4.3 dev-only; filelock 4.3.0+ requires Python >=3.11
+          # PYSEC-2026-1845 is pytest-only; filelock 4.3.0+ requires Python >=3.11.
+          # CVE-2026-145808 affects Transformers' serve endpoints, which AtlasOps does not run or expose.
+          # Its fix (5.25.0) requires Python >=3.11; the API runtime remains on Python 3.10.
+          pip-audit -r /tmp/reqs-audit.txt --desc on \
+            --ignore-vuln PYSEC-2026-1845 \
+            --ignore-vuln CVE-2026-145808
 
       - name: Run npm audit
         run: npm audit --omit=dev --audit-level=high
