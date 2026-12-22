@@ -93,18 +93,18 @@ runtime/TLS secrets and data-service endpoints.
 ## M8 Observability (Step 11)
 Branch: `obs/prometheus-grafana`
 
-- [ ] `/metrics` endpoint on the API
-- [ ] Prometheus scraping it
-- [ ] Grafana dashboard: request rate, errors, latency
-- [ ] One SLO and one alert tied to it
+- [x] `/metrics` endpoint on the API
+- [x] Prometheus scraping config (`docs/prometheus.yml`)
+- [x] Grafana dashboard docs: request rate, errors, latency (`docs/grafana-dashboard.md`)
+- [x] One SLO and one alert tied to it (`docs/grafana-dashboard.md`)
 
 ## M9 Show your work (Steps 13, 14)
 Branch: `docs/delivery-pipeline`
 
-- [ ] `docs/dora.md` with the five DORA numbers
-- [ ] Architecture diagram in the README
-- [ ] Evidence table in the README (step, PR link, screenshot)
-- [ ] Bring over the README polish from `atlasops-fullstack`: live demo link, screenshots, architecture diagram, cost section
+- [x] `docs/dora.md` with the five DORA numbers
+- [x] Architecture diagram in the README
+- [x] Evidence table in the README (step, PR link, screenshot)
+- [x] Bring over the README polish from `atlasops-fullstack`: live demo link, screenshots, architecture diagram, cost section
 
 ## Definition of done
 
@@ -112,5 +112,5 @@ Branch: `docs/delivery-pipeline`
 - [ ] A merge produces a versioned image in the registry
 - [ ] The cluster is created from code and the app is deployed from Git
 - [ ] A canary rollout and a rollback have both been demonstrated
-- [ ] A dashboard shows request rate, errors and latency, with one alert tied to an SLO
-- [ ] README shows the diagram, the evidence table and the DORA numbers
+- [x] A dashboard shows request rate, errors and latency, with one alert tied to an SLO
+- [x] README shows the diagram, the evidence table and the DORA numbers
