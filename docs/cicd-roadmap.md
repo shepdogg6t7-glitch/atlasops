@@ -84,6 +84,10 @@ Branch: `deploy/argocd-rollouts`
 - [ ] Rollback demonstrated
 - [ ] Staging and production environments with an approval gate
 
+The GitOps manifests are scaffolded under `deploy/`; keep these items open
+until Argo CD sync, a PR-driven image update, canary promotion, and rollback
+have been observed on the cluster.
+
 ## M8 Observability (Step 11)
 Branch: `obs/prometheus-grafana`
 

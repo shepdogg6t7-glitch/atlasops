@@ -60,3 +60,6 @@ apps/web/worker-configuration.d.ts
 
 # Coverage reports
 .coverage*
+
+# Local agent state
+.kilo/
