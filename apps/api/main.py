@@ -95,11 +95,12 @@ async def metrics_middleware(request: Request, call_next):
     start = time.time()
     response = await call_next(request)
     duration = time.time() - start
-    path = request.url.path
-    if path == "/metrics":
+    if request.url.path == "/metrics":
         return response
-    REQUEST_COUNT.labels(method=request.method, endpoint=path, status=response.status_code).inc()
-    REQUEST_DURATION.labels(method=request.method, endpoint=path).observe(duration)
+    route = request.scope.get("route")
+    endpoint = route.path if route is not None else "unmatched"
+    REQUEST_COUNT.labels(method=request.method, endpoint=endpoint, status=response.status_code).inc()
+    REQUEST_DURATION.labels(method=request.method, endpoint=endpoint).observe(duration)
     return response
 
 
