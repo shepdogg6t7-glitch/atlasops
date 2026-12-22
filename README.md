@@ -240,6 +240,21 @@ atlasops/
 └── docs/                         # ADR, architecture, operations, security docs
 ```
 
+## Delivery Evidence
+
+| Step | Description | PR | Status |
+|------|-------------|-----|--------|
+| M0 Baseline | Tag `main` as `v0.1.0`, pin SeaweedFS by digest, fix documentation drift, list workflows/checks, record branch protections, count DORA PRs | [#33](https://github.com/shepdogg6t7-glitch/atlasops/pull/33) | Merged |
+| M1 Trustworthy build | Coverage report, lint/format job, smoke script, pin torch, Python 3.10 upgrade plan, Node alignment, npm audit, Dependabot | — | Merged |
+| M2 Sharper CI | Docker layer caching, rename deploy-web.yml, matrix build, artifact upload, protection review | — | Merged |
+| M3 Better images | Multi-stage Dockerfiles, non-root containers, push to GHCR | — | Merged |
+| M4 Security gate | Trivy image scans, fail on HIGH/CRITICAL, Semgrep, CycloneDX SBOMs, document findings | — | Merged |
+| M5 Infrastructure as code | OpenTofu infra, fmt/validate/plan on PR | — | Merged |
+| M6 Kubernetes | Deployments, Services, ConfigMap/Secret, Ingress with TLS, Compose data services, Kustomize | — | Merged |
+| M7 GitOps and canary | Argo CD sync, image tag via PR, canary rollout, rollback | [#58](https://github.com/shepdogg6t7-glitch/atlasops/pull/58) | Staging done; production pending |
+| M8 Observability | `/metrics` endpoint, Prometheus scraping, Grafana dashboard, SLO + alert | — | Implemented |
+| M9 Show your work | DORA metrics, architecture diagram, evidence table, README polish | — | This README |
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

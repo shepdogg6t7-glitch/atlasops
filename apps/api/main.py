@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from aiokafka import AIOKafkaProducer
 from slowapi.errors import RateLimitExceeded
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+from starlette.responses import Response
 
 from apps.api.database import engine, get_db, Base
 from apps.api import models
@@ -39,6 +41,18 @@ from apps.api.uploads import (
 )
 
 REDPANDA_BOOTSTRAP = os.getenv("REDPANDA_BOOTSTRAP", "localhost:19092")
+
+REQUEST_COUNT = Counter(
+    "atlasops_http_requests_total",
+    "Total number of HTTP requests",
+    ["method", "endpoint", "status"],
+)
+
+REQUEST_DURATION = Histogram(
+    "atlasops_http_request_duration_seconds",
+    "HTTP request duration in seconds",
+    ["method", "endpoint"],
+)
 
 producer: AIOKafkaProducer | None = None
 embedding_model = None
@@ -74,9 +88,32 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def metrics_middleware(request: Request, call_next):
+    import time
+
+    start = time.time()
+    response = await call_next(request)
+    duration = time.time() - start
+    if request.url.path == "/metrics":
+        return response
+    route = request.scope.get("route")
+    endpoint = route.path if route is not None else "unmatched"
+    REQUEST_COUNT.labels(
+        method=request.method, endpoint=endpoint, status=response.status_code
+    ).inc()
+    REQUEST_DURATION.labels(method=request.method, endpoint=endpoint).observe(duration)
+    return response
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 class OrganizationCreate(BaseModel):
