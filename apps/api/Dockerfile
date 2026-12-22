@@ -20,9 +20,13 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 COPY apps/api/requirements.txt .
 
-RUN pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu --no-deps \
-    && pip install -r requirements.txt
+# Use patched packaging tools, then remove pip from the runtime virtualenv.
+RUN pip install --upgrade "pip>=25.0" "setuptools>=78.1.1" "wheel>=0.46.2" "jaraco.context>=6.1.0" \
+    && pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu --no-deps \
+    && pip install -r requirements.txt \
+    && pip uninstall -y pip
 
+# Pre-download the embedding model into a shared path readable by non-root runtime users.
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 
 
@@ -39,8 +43,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends libpq5 libgomp1 ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && /usr/local/bin/pip install --no-cache-dir --upgrade "pip>=25.0" "setuptools>=78.1.1" "wheel>=0.46.2" \
+    && /usr/local/bin/python -m pip uninstall -y pip
 
 RUN groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --create-home appuser
