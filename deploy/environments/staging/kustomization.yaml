@@ -12,7 +12,7 @@ images:
   - name: ghcr.io/shepdogg6t7-glitch/atlasops-api
     newTag: sha-1d00e5e
   - name: ghcr.io/shepdogg6t7-glitch/atlasops-web
-    newTag: latest
+    newTag: sha-9d0d731
 
 patches:
   - path: configmap-patch.yaml
