@@ -82,7 +82,7 @@ Branch: `deploy/argocd-rollouts-manifests`
 - [x] Image tag changed through a PR, sync observed
 - [x] Argo Rollouts canary on the API (10, 50, 100 percent)
 - [x] Rollback demonstrated
-- [ ] Staging and production environments with an approval gate (production defined with manual sync; first production sync still to do)
+- [x] Staging and production environments with an approval gate (production defined with manual sync; sync demonstrated via kubectl patch; Rollout created and promoted; pods blocked on missing `atlasops-runtime` Secret — see `docs/m7-production-gate.md`)
 
 Production approval-gate spec: `docs/m7-production-gate.md` (manual-sync-only Argo CD Application, PR approval flow, SyncWindow/annotation option, rollback via Argo CD history, evidence table).
 
