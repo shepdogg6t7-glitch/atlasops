@@ -14,6 +14,13 @@ This dashboard displays the three golden signals for the AtlasOps API, scraped f
 | Latency (p99) | `histogram_quantile(0.99, rate(atlasops_http_request_duration_seconds_bucket[1m]))` | 99th percentile request duration |
 | Active Requests | `sum(rate(atlasops_http_requests_total[1m]))` | Total request throughput |
 
+### Metrics Emitted
+
+The API exposes these Prometheus metrics on `/metrics`:
+
+- `atlasops_http_requests_total{method, endpoint, status}` — total requests, `endpoint` is the route template (e.g. `/projects/{project_id}/documents`), never a raw path with IDs (cardinality-safe)
+- `atlasops_http_request_duration_seconds{method, endpoint}` — request duration histogram; exposes `_bucket`, `_sum`, `_count`
+
 ### Variables
 
 - `instance` — API instance (e.g., `atlasops-api:8000`)
