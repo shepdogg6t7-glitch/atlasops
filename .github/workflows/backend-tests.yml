@@ -150,12 +150,13 @@ jobs:
             type=semver,pattern={{version}}
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Build & push api & worker image
+      - name: Build API & worker image
+        id: build-api
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: apps/api/Dockerfile
-          push: ${{ github.event_name != 'pull_request' }}
+          load: true
           tags: ${{ steps.meta-api.outputs.tags }}
           labels: ${{ steps.meta-api.outputs.labels }}
           cache-from: type=gha,scope=api
@@ -171,18 +172,93 @@ jobs:
             type=semver,pattern={{version}}
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Build & push web image
+      - name: Build web image
+        id: build-web
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: apps/web/Dockerfile
-          push: ${{ github.event_name != 'pull_request' }}
+          load: true
           tags: ${{ steps.meta-web.outputs.tags }}
           labels: ${{ steps.meta-web.outputs.labels }}
           build-args: |
             NEXT_PUBLIC_API_BASE_URL=http://localhost:8001
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+
+      - name: Scan API image with Trivy
+        if: always() && steps.build-api.outcome == 'success'
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ github.repository_owner }}/atlasops-api:${{ steps.meta-api.outputs.version }}
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Scan web image with Trivy
+        if: always() && steps.build-web.outcome == 'success'
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ github.repository_owner }}/atlasops-web:${{ steps.meta-web.outputs.version }}
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Generate API image SBOM
+        if: always() && steps.build-api.outcome == 'success'
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ github.repository_owner }}/atlasops-api:${{ steps.meta-api.outputs.version }}
+          version: v0.77.0
+          format: cyclonedx
+          output: sbom-api.cdx.json
+          exit-code: "0"
+
+      - name: Generate web image SBOM
+        if: always() && steps.build-web.outcome == 'success'
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/${{ github.repository_owner }}/atlasops-web:${{ steps.meta-web.outputs.version }}
+          version: v0.77.0
+          format: cyclonedx
+          output: sbom-web.cdx.json
+          exit-code: "0"
+
+      - name: Upload image SBOMs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-sboms
+          path: |
+            sbom-api.cdx.json
+            sbom-web.cdx.json
+          if-no-files-found: warn
+
+      - name: Push API image tags
+        if: success() && github.event_name != 'pull_request'
+        env:
+          IMAGE_TAGS: ${{ steps.meta-api.outputs.tags }}
+        run: |
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker push "$tag"
+          done <<< "$IMAGE_TAGS"
+
+      - name: Push web image tags
+        if: success() && github.event_name != 'pull_request'
+        env:
+          IMAGE_TAGS: ${{ steps.meta-web.outputs.tags }}
+        run: |
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker push "$tag"
+          done <<< "$IMAGE_TAGS"
 
   security:
     name: Security Scan
@@ -193,12 +269,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Python for Semgrep
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Semgrep static analysis (report-only)
+        run: |
+          python -m pip install --disable-pip-version-check "semgrep==1.190.0"
+          semgrep scan --config p/default apps/api apps/web
+
       # Trivy pinned to commit SHA; tag v0.36.0
       - name: Run Trivy filesystem vulnerability scan (report-only)
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           scan-type: "fs"
           scan-ref: "."
+          version: v0.77.0
           exit-code: "0"
           severity: "HIGH,CRITICAL"
           ignore-unfixed: true

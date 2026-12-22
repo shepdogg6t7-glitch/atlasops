@@ -12,7 +12,7 @@ Branch: `docs/baseline`
 - [x] Pin the SeaweedFS image in `compose.yaml` by digest ([#33](https://github.com/shepdogg6t7-glitch/atlasops/pull/33))
 - [x] Fix documentation drift: updated active MinIO references in `README.md` to SeaweedFS and marked rate limiting complete in `CLAUDE.md`
 - [x] List every workflow and required check that exists today:
-  - `.github/workflows/backend-tests.yml` (`CI`): runs `test` (Python 3.10 `pytest` with Postgres 16 + `pgvector`, Node 24 frontend `lint`, `tsc --noEmit`, `build`), `Docker Build` (`docker compose build api worker web`), and `Security Scan` (Trivy report-only filesystem scan, `pip-audit`, `npm audit --omit=dev --audit-level=high`, Gitleaks) on `pull_request` and `push` to `main`.
+  - `.github/workflows/backend-tests.yml` (`CI`): runs `test` (Python 3.10 `pytest` with Postgres 16 + `pgvector`, Node 24 frontend `lint`, `tsc --noEmit`, `build`), `Docker Build` (Buildx builds API/worker and web images, gates them with Trivy, uploads CycloneDX SBOMs, then publishes on `main` and `v*` tags), and `Security Scan` (Semgrep report-only, Trivy report-only filesystem scan, `pip-audit`, `npm audit --omit=dev --audit-level=high`, Gitleaks) on `pull_request` and pushes to `main` or `v*` tags.
   - `.github/workflows/deploy-web.yml` (`deploy-web`): runs `web-checks` (Node 20 `npm ci`, `npm run lint`, `npm audit --audit-level=high`, Gitleaks) on `apps/web/**` and workflow changes (`push` to `main`, `pull_request`, `workflow_dispatch`).
   - Required status checks: **None** enforced.
 - [x] Record what branch protection requires: **Disabled** on `main` (GitHub API returns `404 Branch protection has been disabled on this repository`).
@@ -50,11 +50,13 @@ Branch: `docker/multistage-ghcr`
 ## M4 Security gate (Step 12)
 Branch: `sec/trivy-semgrep-sbom`
 
-- [ ] Trivy scans the built images (today it scans the filesystem only)
-- [ ] Trivy fails the build on high and critical findings (currently report-only)
-- [ ] Semgrep static analysis
-- [ ] SBOM generated and saved as a build artifact
-- [ ] Document which findings fail the build and which only warn
+- [x] Trivy scans the built API/worker and web images
+- [x] Trivy fails the build on fixed HIGH and CRITICAL image findings (`ignore-unfixed: true`)
+- [x] Semgrep static analysis (`p/default`, report-only)
+- [x] CycloneDX SBOMs for both images are saved as the `image-sboms` artifact
+- [x] Document which findings fail the build and which only warn
+
+Gate behavior: image Trivy findings at HIGH or CRITICAL severity with a known fix block publication; unfixed image findings are excluded. Semgrep and the filesystem Trivy scan report findings without failing the build. Semgrep currently reports a heuristic Flask/XSS finding on the rate-limit key builder, which returns a Redis key rather than an HTTP response. `pip-audit`, production `npm audit` HIGH findings, and Gitleaks remain blocking, subject to the explicit dependency ignores in the workflow.
 
 ## M5 Infrastructure as code (Step 7)
 Branch: `infra/opentofu`
