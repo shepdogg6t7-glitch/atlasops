@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: atlasops-production
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/shepdogg6t7-glitch/atlasops.git
+    targetRevision: main
+    path: deploy/environments/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: atlasops-production
+  ignoreDifferences:
+    - group: ""
+      kind: Service
+      name: atlasops-api
+      namespace: atlasops-production
+      jsonPointers:
+        - /spec/selector
+    - group: ""
+      kind: Service
+      name: atlasops-api-canary
+      namespace: atlasops-production
+      jsonPointers:
+        - /spec/selector
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true

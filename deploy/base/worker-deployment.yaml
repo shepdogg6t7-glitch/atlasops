@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlasops-worker
+  labels:
+    app.kubernetes.io/name: atlasops-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: atlasops-worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: atlasops-worker
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/shepdogg6t7-glitch/atlasops-api:latest
+          imagePullPolicy: Always
+          command:
+            - python
+            - apps/api/consumer.py
+          envFrom:
+            - configMapRef:
+                name: atlasops-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: atlasops-runtime
+                  key: DATABASE_URL
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: atlasops-runtime
+                  key: S3_ACCESS_KEY
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: atlasops-runtime
+                  key: S3_SECRET_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 10001
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault

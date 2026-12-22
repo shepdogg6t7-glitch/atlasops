@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: atlasops-config
+data:
+  API_BASE_URL: https://atlasops.local
+  CORS_ORIGIN: https://atlasops.local
+  KAFKA_CLIENT_ID: atlasops-staging

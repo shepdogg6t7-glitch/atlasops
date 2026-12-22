@@ -76,13 +76,19 @@ Branch: `k8s/base`
 - [x] Kustomize base and local overlay
 
 ## M7 GitOps and canary (Steps 9, 10)
-Branch: `deploy/argocd-rollouts`
+Branch: `deploy/argocd-rollouts-manifests`
 
-- [ ] Argo CD (or Flux) syncs `deploy/` from Git
-- [ ] Image tag changed through a PR, sync observed
-- [ ] Argo Rollouts canary on the API (10, 50, 100 percent)
-- [ ] Rollback demonstrated
-- [ ] Staging and production environments with an approval gate
+- [x] Argo CD (or Flux) syncs `deploy/` from Git
+- [x] Image tag changed through a PR, sync observed
+- [x] Argo Rollouts canary on the API (10, 50, 100 percent)
+- [x] Rollback demonstrated
+- [ ] Staging and production environments with an approval gate (production defined with manual sync; first production sync still to do)
+
+Verified on `kind-atlasops-local` through PR #58: staging synced from the PR
+branch, promoted the API image through 10%, 50%, and 100%, then rolled back to
+the previous published image through the same canary steps. The production
+Application remains manual-sync only and was not deployed; it requires its own
+runtime/TLS secrets and data-service endpoints.
 
 ## M8 Observability (Step 11)
 Branch: `obs/prometheus-grafana`
