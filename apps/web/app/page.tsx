@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
   (process.env.NODE_ENV === "development" ? "http://localhost:8000" : null);
 
 const TOKEN_KEY = "atlasops_access_token";
@@ -157,7 +157,7 @@ export default function Home() {
   };
 
   async function loadProjects(orgId: string, accessToken: string) {
-    if (!API_BASE) throw new Error("Live API is not configured for this deployment.");
+    if (API_BASE === null) throw new Error("Live API is not configured for this deployment.");
     const response = await fetch(`${API_BASE}/organizations/${orgId}/projects`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -170,7 +170,7 @@ export default function Home() {
   }
 
   async function loadDocuments() {
-    if (!token || !projectId || !API_BASE) return;
+    if (!token || !projectId || API_BASE === null) return;
     setDocumentsLoading(true);
     try {
       const response = await fetch(`${API_BASE}/projects/${projectId}/documents`, {
@@ -198,7 +198,7 @@ export default function Home() {
   async function handleAuth(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (!API_BASE) {
+    if (API_BASE === null) {
       setError("Live sign-in is not connected on this demo deployment. You can still try the interactive demo.");
       return;
     }
@@ -264,7 +264,7 @@ export default function Home() {
 
   async function handleCreateProject(event: FormEvent) {
     event.preventDefault();
-    if (!token || !organizationId || !API_BASE) return;
+    if (!token || !organizationId || API_BASE === null) return;
     setError(null);
     setLoading(true);
     try {
@@ -292,7 +292,7 @@ export default function Home() {
     event.preventDefault();
     setError(null);
     setUploadResult(null);
-    if (!token || !projectId || !file || !API_BASE) {
+    if (!token || !projectId || !file || API_BASE === null) {
       setError("Choose a project and PDF file.");
       return;
     }
@@ -323,7 +323,7 @@ export default function Home() {
     event.preventDefault();
     setSearchError(null);
     setSearchResults(null);
-    if (!token || !projectId || !searchQuery.trim() || !API_BASE) {
+    if (!token || !projectId || !searchQuery.trim() || API_BASE === null) {
       setSearchError("Choose a project and enter a question.");
       return;
     }
@@ -605,7 +605,7 @@ export default function Home() {
           <form onSubmit={handleAuth} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">AtlasOps workspace</p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight">{registering ? "Create an account" : "Sign in"}</h1>
-            {!API_BASE && (
+            {API_BASE === null && (
               <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm leading-5 text-amber-900">
                 Live API access is not configured on this deployment. The interactive demo is ready to try without an account.
               </p>
@@ -649,7 +649,7 @@ export default function Home() {
               )}
               <button
                 type="submit"
-                disabled={loading || !API_BASE}
+                disabled={loading || API_BASE === null}
                 className="rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
               >
                 {loading ? "Please wait..." : registering ? "Create account" : "Sign in"}
