@@ -84,6 +84,8 @@ Branch: `deploy/argocd-rollouts-manifests`
 - [x] Rollback demonstrated
 - [ ] Staging and production environments with an approval gate (production defined with manual sync; first production sync still to do)
 
+Production approval-gate spec: `docs/m7-production-gate.md` (manual-sync-only Argo CD Application, PR approval flow, SyncWindow/annotation option, rollback via Argo CD history, evidence table).
+
 Verified on `kind-atlasops-local` through PR #58: staging synced from the PR
 branch, promoted the API image through 10%, 50%, and 100%, then rolled back to
 the previous published image through the same canary steps. The production
