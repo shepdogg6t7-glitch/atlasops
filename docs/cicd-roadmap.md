@@ -110,9 +110,9 @@ Branch: `docs/delivery-pipeline`
 
 ## Definition of done
 
-- [ ] A pull request triggers tests, scans and an image build with no manual steps
-- [ ] A merge produces a versioned image in the registry
-- [ ] The cluster is created from code and the app is deployed from Git
-- [ ] A canary rollout and a rollback have both been demonstrated
+- [x] A pull request triggers tests, scans and an image build with no manual steps
+- [x] A merge produces a versioned image in the registry
+- [x] The cluster is created from code and the app is deployed from Git
+- [x] A canary rollout and a rollback have both been demonstrated
 - [x] A dashboard shows request rate, errors and latency, with one alert tied to an SLO
 - [x] README shows the diagram, the evidence table and the DORA numbers
