@@ -15,8 +15,8 @@ Branch: `docs/baseline`
   - `.github/workflows/backend-tests.yml` (`CI`): runs `test` (Python 3.10 `pytest` with Postgres 16 + `pgvector`, Node 24 frontend `lint`, `tsc --noEmit`, `build`), `Docker Build` (Buildx builds API/worker and web images, gates them with Trivy, uploads CycloneDX SBOMs, then publishes on `main` and `v*` tags), and `Security Scan` (Semgrep report-only, Trivy report-only filesystem scan, `pip-audit`, `npm audit --omit=dev --audit-level=high`, Gitleaks) on `pull_request` and pushes to `main` or `v*` tags.
   - `.github/workflows/infra.yml` (`Infrastructure`): runs OpenTofu formatting, initialization, validation, and plan on every pull request and push to `main`.
   - `.github/workflows/deploy-web.yml` (`deploy-web`): runs `web-checks` (Node 20 `npm ci`, `npm run lint`, `npm audit --audit-level=high`, Gitleaks) on `apps/web/**` and workflow changes (`push` to `main`, `pull_request`, `workflow_dispatch`).
-  - Required status checks: **None** enforced.
-- [x] Record what branch protection requires: **Disabled** on `main` (GitHub API returns `404 Branch protection has been disabled on this repository`).
+  - Required status check: `test` (enforced by the active `Protections` repository ruleset on the default branch).
+- [x] Record main-branch protections: the classic branch-protection endpoint is disabled (404), but the active `Protections` repository ruleset applies to the default branch. It requires a pull request and the `test` status check, requires review-thread resolution, and blocks branch deletion and non-fast-forward updates; required approving reviews: 0.
 - [x] Count merged PRs since Oct 22 for the first DORA numbers: **14 merged PRs** (`#18`–`#23`, `#25`, `#27`–`#33`).
 - [x] Add this file
 
@@ -39,7 +39,7 @@ Branch: `ci/cache-matrix`
 - [x] Rename `deploy-web.yml` to `web-checks.yml` (checks-only workflow; Vercel handles deployments)
 - [x] Matrix build across two language versions (Python `3.10` and `3.12` with `test` aggregator gate)
 - [x] Artifact upload (`coverage.xml` uploaded as `coverage-report`)
-- [x] Branch protection reviewed (disabled on `main` for solo PR workflow; required check names `Lint - [x] Branch protection reviewed (disabled on `main` for solo PR workflow; required check names `Lint - [ ] Branch protection reviewed Format`, `test`, `Docker Build`, `Security Scan`, and `web-checks` preserved) Format`, `test`, `Docker Build`, `Security Scan`, and `web-checks` preserved)
+- [x] Main-branch protection reviewed: the active `Protections` repository ruleset requires PRs and `test`, resolves review threads, and blocks deletion/force-push; zero approvals are required.
 
 ## M3 Better images (Step 6)
 Branch: `docker/multistage-ghcr`
