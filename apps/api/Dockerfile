@@ -1,35 +1,58 @@
-FROM python:3.10-slim
+# syntax=docker/dockerfile:1
+
+FROM python:3.10-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    TORCH_HOME=/root/.cache/torch \
-    SENTENCE_TRANSFORMERS_HOME=/root/.cache/sentence_transformers
+    TORCH_HOME=/opt/models/torch \
+    SENTENCE_TRANSFORMERS_HOME=/opt/models/sentence_transformers \
+    HF_HOME=/opt/models/huggingface
 
-WORKDIR /app
+WORKDIR /build
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc libpq-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
 COPY apps/api/requirements.txt .
 
-# Install CPU-only torch first, without deps, so dependency resolution stays on PyPI.
-# sentence-transformers requires torch>=2.2; installing it here (CPU build) means
-# the subsequent `pip install -r requirements.txt` sees torch as already satisfied
-# and won't pull the ~550 MB CUDA wheel from PyPI.
-RUN pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu --no-deps
+RUN pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu --no-deps \
+    && pip install -r requirements.txt
 
-RUN pip install -r requirements.txt
-
-COPY docker-entrypoint.sh /docker-entrypoint.sh
-COPY apps/api ./apps/api
-
-# Pre-download the embedding model at build time so the worker doesn't need
-# network access on first run.
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 
+
+FROM python:3.10-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    TORCH_HOME=/opt/models/torch \
+    SENTENCE_TRANSFORMERS_HOME=/opt/models/sentence_transformers \
+    HF_HOME=/opt/models/huggingface \
+    HF_HUB_OFFLINE=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq5 libgomp1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd --gid 10001 appgroup \
+    && useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --create-home appuser
+
+COPY --from=builder /opt/venv /opt/venv
+COPY --from=builder --chown=appuser:appgroup /opt/models /opt/models
+COPY --chown=appuser:appgroup docker-entrypoint.sh /docker-entrypoint.sh
+COPY --chown=appuser:appgroup apps/api ./apps/api
+
 RUN chmod +x /docker-entrypoint.sh
+
+USER appuser
 
 EXPOSE 8000
 
