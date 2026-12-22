@@ -69,11 +69,11 @@ Branch: `infra/opentofu`
 ## M6 Kubernetes (Step 8)
 Branch: `k8s/base`
 
-- [ ] Deployments and Services for api, worker and web
-- [ ] Config in a ConfigMap, credentials in a Secret
-- [ ] Ingress with TLS
-- [ ] Data services (Postgres with pgvector, Redis, Redpanda, object storage) added after the first rollout works
-- [ ] Helm chart or Kustomize overlays
+- [x] Deployments for api, worker and web; Services for api and web (the worker consumes Kafka and has no inbound listener)
+- [x] Config in a ConfigMap, credentials in a Secret
+- [x] Ingress with TLS
+- [x] Existing Compose data services exposed through Kubernetes Services/EndpointSlices; in-cluster migration deferred
+- [x] Kustomize base and local overlay
 
 ## M7 GitOps and canary (Steps 9, 10)
 Branch: `deploy/argocd-rollouts`
