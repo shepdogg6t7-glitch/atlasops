@@ -34,11 +34,13 @@ redpanda-data/
 *.tfstate.*
 *.tfvars
 !example.tfvars
+infra/atlasops-local-config
 
 # Private keys / secrets
 *.pem
 *.key
 secrets/
+infra/kubernetes/overlays/local/runtime.env
 
 # IDE
 .vscode/*
