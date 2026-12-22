@@ -10,7 +10,7 @@ resources:
 
 images:
   - name: ghcr.io/shepdogg6t7-glitch/atlasops-api
-    newTag: latest
+    newTag: sha-9d0d731
   - name: ghcr.io/shepdogg6t7-glitch/atlasops-web
     newTag: latest
 
