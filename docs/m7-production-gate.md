@@ -102,7 +102,7 @@ Recorded from the `kind-atlasops-prod-local` demonstration (2026-12-22):
 | Sync Status | `Synced to main (46b4b4e)` — Phase: Succeeded, Duration: 3s |
 | Canary strategy | 10% → pause → 50% → pause → 100% (Argo Rollout, nginx traffic routing) |
 | Resources created | ConfigMap, 3 Services, 2 Deployments, 1 Rollout, 1 Ingress |
-| Canary steps observed | Rollout promoted (`currentStepIndex: 5`, `completionStatus: Promoted`) |
+| Canary progress | Rollout created with 10/50/100 strategy; promotion pending `atlasops-runtime` Secret (pods in `CreateContainerConfigError`) |
 | Rollback capability | Available via Argo CD history / `kubectl argo rollouts undo` |
 | Blocker | Pods in `CreateContainerConfigError` — missing `atlasops-runtime` Secret (`DATABASE_URL`, `JWT_SECRET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`) |
 
@@ -111,8 +111,8 @@ Recorded from the `kind-atlasops-prod-local` demonstration (2026-12-22):
 1. **PR merged** (PR #64) changed the production image tag and deploy manifests.
 2. **Argo CD detected** the new commit (`targetRevision: e30f452`) and showed `OutOfSync` / `Missing` — **no auto-sync** (manual-only gate verified).
 3. **Manual sync triggered** via `argocd app sync atlasops-production` (proper manual sync, replacing the earlier `kubectl patch` workaround). Sync Status: `Synced`, Phase: `Succeeded`, Duration: 3s. All resources were created.
-4. **Canary Rollout** (`atlasops-api`) was created with the 10/50/100 strategy and promoted.
-5. **Rollback** is available via Argo CD history or `kubectl argo rollouts undo`.
+4. **Canary Rollout** (`atlasops-api`) was created with the 10/50/100 strategy; full promotion is pending the `atlasops-runtime` Secret.
+5. **Rollback** path documented (`argocd app rollback` / `kubectl argo rollouts undo`); demonstration pending healthy pods.
 
 ### Remaining for full production
 - Provision the `atlasops-runtime` Secret in the `atlasops-production` namespace (JWT_SECRET, DATABASE_URL, S3_ACCESS_KEY, S3_SECRET_KEY).
