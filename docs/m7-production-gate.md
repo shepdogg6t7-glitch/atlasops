@@ -96,9 +96,10 @@ Recorded from the `kind-atlasops-prod-local` demonstration (2026-12-22):
 | Reviewer approvals | 0 (branch protection requires 0 approvals; PR merged after CI green) |
 | Argo CD Application | `atlasops-production` (namespace: `argocd`) |
 | Source | `deploy/environments/production` on `main` (Kustomize) |
-| Target revision | `e30f4526a0a7888db68806a5a72c5038e08eee32` |
+| Target revision | `46b4b4e1b8700a87a956cfdfffd56afa58d609f8` (PR #65 merge commit) |
 | syncPolicy | Manual-only (`automated` omitted; `CreateNamespace=true`, `RespectIgnoreDifferences=true`) |
-| Sync trigger (manual) | `kubectl patch application ... --type merge` (added `automated`, then removed) |
+| Sync trigger (manual) | `argocd app sync atlasops-production` (via port-forward `localhost:4443`) — **proper manual sync, not automated patch** |
+| Sync Status | `Synced to main (46b4b4e)` — Phase: Succeeded, Duration: 3s |
 | Canary strategy | 10% → pause → 50% → pause → 100% (Argo Rollout, nginx traffic routing) |
 | Resources created | ConfigMap, 3 Services, 2 Deployments, 1 Rollout, 1 Ingress |
 | Canary steps observed | Rollout promoted (`currentStepIndex: 5`, `completionStatus: Promoted`) |
@@ -109,7 +110,7 @@ Recorded from the `kind-atlasops-prod-local` demonstration (2026-12-22):
 
 1. **PR merged** (PR #64) changed the production image tag and deploy manifests.
 2. **Argo CD detected** the new commit (`targetRevision: e30f452`) and showed `OutOfSync` / `Missing` — **no auto-sync** (manual-only gate verified).
-3. **Manual sync triggered** via `kubectl patch` (temporarily added `automated`, then removed to restore manual-only). All resources were created.
+3. **Manual sync triggered** via `argocd app sync atlasops-production` (proper manual sync, replacing the earlier `kubectl patch` workaround). Sync Status: `Synced`, Phase: `Succeeded`, Duration: 3s. All resources were created.
 4. **Canary Rollout** (`atlasops-api`) was created with the 10/50/100 strategy and promoted.
 5. **Rollback** is available via Argo CD history or `kubectl argo rollouts undo`.
 
