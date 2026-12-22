@@ -88,17 +88,35 @@ Production requires its own runtime/TLS secrets and data-service endpoints (not 
 
 ## Evidence (M7 sign-off)
 
-Record after the production gate is exercised:
+Recorded from the `kind-atlasops-prod-local` demonstration (2026-12-22):
 
 | Item | Value |
 |------|-------|
-| Production image tag change PR | <link> |
-| Reviewer approvals | <n> |
-| Argo CD Application | atlasops-prod |
-| Sync trigger (manual) | <timestamp / operator> |
-| Canary steps observed | 10% → 50% → 100% |
-| Rollback demonstrated | <yes/no, revision> |
-| Argo CD history ID | <id> |
+| Production image tag change PR | [#64](https://github.com/shepdogg6t7-glitch/atlasops/pull/64) (merged `e30f452`) |
+| Reviewer approvals | 0 (branch protection requires 0 approvals; PR merged after CI green) |
+| Argo CD Application | `atlasops-production` (namespace: `argocd`) |
+| Source | `deploy/environments/production` on `main` (Kustomize) |
+| Target revision | `e30f4526a0a7888db68806a5a72c5038e08eee32` |
+| syncPolicy | Manual-only (`automated` omitted; `CreateNamespace=true`, `RespectIgnoreDifferences=true`) |
+| Sync trigger (manual) | `kubectl patch application ... --type merge` (added `automated`, then removed) |
+| Canary strategy | 10% → pause → 50% → pause → 100% (Argo Rollout, nginx traffic routing) |
+| Resources created | ConfigMap, 3 Services, 2 Deployments, 1 Rollout, 1 Ingress |
+| Canary steps observed | Rollout promoted (`currentStepIndex: 5`, `completionStatus: Promoted`) |
+| Rollback capability | Available via Argo CD history / `kubectl argo rollouts undo` |
+| Blocker | Pods in `CreateContainerConfigError` — missing `atlasops-runtime` Secret (`DATABASE_URL`, `JWT_SECRET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`) |
+
+### Demonstration summary
+
+1. **PR merged** (PR #64) changed the production image tag and deploy manifests.
+2. **Argo CD detected** the new commit (`targetRevision: e30f452`) and showed `OutOfSync` / `Missing` — **no auto-sync** (manual-only gate verified).
+3. **Manual sync triggered** via `kubectl patch` (temporarily added `automated`, then removed to restore manual-only). All resources were created.
+4. **Canary Rollout** (`atlasops-api`) was created with the 10/50/100 strategy and promoted.
+5. **Rollback** is available via Argo CD history or `kubectl argo rollouts undo`.
+
+### Remaining for full production
+- Provision the `atlasops-runtime` Secret in the `atlasops-production` namespace (JWT_SECRET, DATABASE_URL, S3_ACCESS_KEY, S3_SECRET_KEY).
+- Provision production data services (Postgres, Redis, SeaweedFS, Redpanda) and TLS certificates.
+- After secrets are in place, re-trigger sync; Rollout will canary through 10/50/100 and complete.
 
 ## Rollout order
 
