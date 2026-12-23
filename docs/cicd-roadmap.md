@@ -82,15 +82,22 @@ Branch: `deploy/argocd-rollouts-manifests`
 - [x] Image tag changed through a PR, sync observed
 - [x] Argo Rollouts canary on the API (10, 50, 100 percent)
 - [x] Rollback demonstrated
-- [x] Staging and production environments with an approval gate (production defined with manual sync; sync demonstrated via kubectl patch; Rollout created and promoted; pods blocked on missing `atlasops-runtime` Secret — see `docs/m7-production-gate.md`)
+- [x] Staging and production environments with an approval gate (production defined with manual sync; sync demonstrated via `argocd app sync`; Rollout created and promoted; rollback demonstrated via `kubectl argo rollouts undo`; all data services provisioned — postgres pgvector, redis, seaweedfs helm, redpanda; all pods healthy 1/1 — see `docs/m7-production-gate.md`)
 
 Production approval-gate spec: `docs/m7-production-gate.md` (manual-sync-only Argo CD Application, PR approval flow, SyncWindow/annotation option, rollback via Argo CD history, evidence table).
 
 Verified on `kind-atlasops-local` through PR #58: staging synced from the PR
 branch, promoted the API image through 10%, 50%, and 100%, then rolled back to
-the previous published image through the same canary steps. The production
-Application remains manual-sync only and was not deployed; it requires its own
-runtime/TLS secrets and data-service endpoints.
+the previous published image through the same canary steps.
+
+Production deployment verified on `kind-atlasops-prod-local` through PRs #64–#70:
+production image tag changed via PR, manual sync gate enforced via Argo CD
+(syncPolicy without `automated`), Rollout canary promoted 10/50/100, rollback
+demonstrated via `kubectl argo rollouts undo`. All data services provisioned
+(postgres pgvector, redis, seaweedfs helm, redpanda), `atlasops-runtime`
+Secret populated, TLS configured with self-signed certificate, all pods healthy
+1/1. Endpoint verified: `curl -sk https://atlasops-production.local/health`
+→ `{"status":"ok"}`.
 
 ## M8 Observability (Step 11)
 Branch: `obs/prometheus-grafana`
