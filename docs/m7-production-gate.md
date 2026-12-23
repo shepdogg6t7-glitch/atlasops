@@ -54,7 +54,7 @@ Recorded from the `kind-atlasops-prod-local` demonstration:
 ### Remaining for full production (not blocking)
 
 - Production-grade data services with persistent volumes (current `emptyDir` volumes are demo-only)
-- TLS certificates for Ingress
+- TLS is configured with a self-signed certificate (`atlasops-production-tls`, CN=atlasops-production.local), verified end-to-end via ingress-nginx (`{"status":"ok"}` over HTTPS); production would use cert-manager or a real CA
 - S3 credentials rotation from Helm-generated defaults
 - Commit SeaweedFS Helm values + data service manifests to Git under `deploy/environments/production/`
 
